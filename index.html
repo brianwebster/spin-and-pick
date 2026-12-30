@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spin &amp; Pick — Random Item Wheel</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='34' r='28' fill='%238b5cf6' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M32 34 L32 6 A28 28 0 0 1 56 20 Z' fill='%23ec4899'/%3E%3Cpath d='M32 34 L56 48 A28 28 0 0 1 8 48 Z' fill='%23f59e0b'/%3E%3Cpolygon points='32,0 24,12 40,12' fill='%23ef4444'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-grad: radial-gradient(circle at 20% 10%, rgba(99, 102, 241, 0.18), transparent 45%),
+                 radial-gradient(circle at 85% 80%, rgba(236, 72, 153, 0.14), transparent 45%),
+                 #0b1120;
+      --card: rgba(30, 41, 59, 0.72);
+      --card-border: rgba(148, 163, 184, 0.16);
+      --card-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-tertiary: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #8b5cf6;
+      --accent-hover: #7c3aed;
+      --accent-2: #ec4899;
+      --accent-soft-bg: rgba(139, 92, 246, 0.2);
+      --accent-soft-text: #c4b5fd;
+      --accent-soft-border: rgba(139, 92, 246, 0.35);
+      --pink-soft-bg: rgba(236, 72, 153, 0.18);
+      --pink-soft-text: #f9a8d4;
+      --pink-soft-border: rgba(236, 72, 153, 0.35);
+      --surface-input: rgba(15, 23, 42, 0.85);
+      --surface-chip: rgba(15, 23, 42, 0.85);
+      --surface-subtle: rgba(15, 23, 42, 0.7);
+      --surface-btn: rgba(51, 65, 85, 0.6);
+      --surface-btn-hover: rgba(71, 85, 105, 0.8);
+      --surface-chip-close: rgba(148, 163, 184, 0.14);
+      --border: rgba(148, 163, 184, 0.25);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-dashed: rgba(148, 163, 184, 0.2);
+      --border-hover: rgba(148, 163, 184, 0.35);
+      --icon-btn-hover: rgba(51, 65, 85, 0.85);
+      --modal-bg: linear-gradient(160deg, #1e293b, #0f172a);
+      --modal-border: rgba(167, 139, 250, 0.4);
+      --backdrop: rgba(2, 6, 23, 0.72);
+      --wheel-shadow: drop-shadow(0 20px 38px rgba(0, 0, 0, 0.5));
+      --brand-grad: linear-gradient(90deg, #a78bfa, #f472b6, #fbbf24);
+      --modal-title-grad: linear-gradient(90deg, #fbbf24, #f472b6, #a78bfa);
+      --winner-bg: rgba(34, 197, 94, 0.12);
+      --winner-border: rgba(34, 197, 94, 0.3);
+      --winner-text: #bbf7d0;
+      --winner-name: #ffffff;
+      --danger-soft-text: #fca5a5;
+      --danger-soft-border: rgba(239, 68, 68, 0.3);
+      --danger-soft-hover: rgba(239, 68, 68, 0.14);
+      --notice-color: #fbbf24;
+      --modal-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 60px rgba(139, 92, 246, 0.25);
+      --radius: 18px;
+    }
+
+    body.light {
+      --bg: #f4f6fb;
+      --bg-grad: radial-gradient(circle at 20% 10%, rgba(139, 92, 246, 0.12), transparent 45%),
+                 radial-gradient(circle at 85% 80%, rgba(236, 72, 153, 0.1), transparent 45%),
+                 #f4f6fb;
+      --card: rgba(255, 255, 255, 0.9);
+      --card-border: rgba(15, 23, 42, 0.08);
+      --card-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --text-tertiary: #334155;
+      --muted: #64748b;
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --accent-soft-bg: rgba(124, 58, 237, 0.1);
+      --accent-soft-text: #6d28d9;
+      --accent-soft-border: rgba(124, 58, 237, 0.25);
+      --pink-soft-bg: rgba(219, 39, 119, 0.1);
+      --pink-soft-text: #be185d;
+      --pink-soft-border: rgba(219, 39, 119, 0.25);
+      --surface-input: #ffffff;
+      --surface-chip: #f8fafc;
+      --surface-subtle: #f8fafc;
+      --surface-btn: #f1f5f9;
+      --surface-btn-hover: #e2e8f0;
+      --surface-chip-close: #e2e8f0;
+      --border: #cbd5e1;
+      --border-subtle: #e2e8f0;
+      --border-dashed: #cbd5e1;
+      --border-hover: #94a3b8;
+      --icon-btn-hover: #f1f5f9;
+      --modal-bg: linear-gradient(160deg, #ffffff, #f8fafc);
+      --modal-border: rgba(124, 58, 237, 0.3);
+      --backdrop: rgba(15, 23, 42, 0.4);
+      --wheel-shadow: drop-shadow(0 18px 30px rgba(15, 23, 42, 0.16));
+      --brand-grad: linear-gradient(90deg, #7c3aed, #db2777, #d97706);
+      --modal-title-grad: linear-gradient(90deg, #d97706, #db2777, #7c3aed);
+      --winner-bg: rgba(22, 163, 74, 0.1);
+      --winner-border: rgba(22, 163, 74, 0.3);
+      --winner-text: #15803d;
+      --winner-name: #14532d;
+      --danger-soft-text: #dc2626;
+      --danger-soft-border: rgba(220, 38, 38, 0.3);
+      --danger-soft-hover: rgba(220, 38, 38, 0.08);
+      --notice-color: #b45309;
+      --modal-shadow: 0 24px 60px rgba(15, 23, 42, 0.18), 0 0 40px rgba(139, 92, 246, 0.12);
+    }
+
+    body { transition: background-color 0.25s, color 0.25s; }
+    .card, .chip, .history-item, input[type="text"], textarea, .icon-btn {
+      transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.7rem, 3.5vw, 2.3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: var(--brand-grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .icon-btn {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      background: var(--icon-btn-hover);
+      border-color: var(--border-hover);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 22px;
+      backdrop-filter: blur(12px);
+      box-shadow: var(--card-shadow);
+    }
+
+    .card + .card { margin-top: 20px; }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-header h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .badge {
+      background: var(--accent-soft-bg);
+      color: var(--accent-soft-text);
+      border: 1px solid var(--accent-soft-border);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .badge.history-badge {
+      background: var(--pink-soft-bg);
+      color: var(--pink-soft-text);
+      border-color: var(--pink-soft-border);
+    }
+
+    /* Wheel */
+    .wheel-card {
+      text-align: center;
+      position: sticky;
+      top: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .wheel-card { position: static; }
+    }
+
+    .wheel-stage {
+      position: relative;
+      width: 100%;
+      max-width: 500px;
+      margin: 4px auto 8px;
+      aspect-ratio: 1 / 1;
+    }
+
+    #wheelCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: var(--wheel-shadow);
+    }
+
+    #pointer {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      height: 14.5%;
+      aspect-ratio: 60 / 84;
+      transform: translateX(-50%) rotate(0deg);
+      transform-origin: 50% 22%;
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5));
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .spin-btn {
+      width: 100%;
+      max-width: 320px;
+      border: none;
+      border-radius: 999px;
+      padding: 15px 28px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 10px 26px rgba(139, 92, 246, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.15s, filter 0.15s;
+      margin-top: 8px;
+    }
+
+    .spin-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(236, 72, 153, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .spin-btn:active:not(:disabled) { transform: translateY(0); }
+
+    .spin-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .wheel-status {
+      margin: 12px 0 0;
+      min-height: 1.5em;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .last-winner-bar {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--winner-bg);
+      border: 1px solid var(--winner-border);
+      color: var(--winner-text);
+      font-size: 0.95rem;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .last-winner-bar.visible { display: flex; }
+    .last-winner-bar strong { color: var(--winner-name); }
+
+    /* Inputs */
+    label.field-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .quick-add-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      background: var(--surface-input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input[type="text"]::placeholder, textarea::placeholder {
+      color: var(--muted);
+      opacity: 0.8;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft-bg);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 68px;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, opacity 0.15s, border-color 0.15s;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+
+    .btn-ghost {
+      background: var(--surface-btn);
+      color: var(--text-tertiary);
+      border-color: var(--border-dashed);
+    }
+
+    .btn-ghost:hover:not(:disabled) { background: var(--surface-btn-hover); }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--danger-soft-text);
+      border-color: var(--danger-soft-border);
+    }
+
+    .btn-danger-ghost:hover:not(:disabled) { background: var(--danger-soft-hover); }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .btn:disabled, .icon-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .bulk-section {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border-dashed);
+    }
+
+    .bulk-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Item chips */
+    .items-box {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface-chip);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--chip-color, var(--accent));
+      border-radius: 999px;
+      padding: 5px 7px 5px 12px;
+      font-size: 0.88rem;
+      max-width: 100%;
+    }
+
+    .chip span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 210px;
+    }
+
+    .chip-remove {
+      background: var(--surface-chip-close);
+      border: none;
+      color: var(--text-secondary);
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      font-size: 0.95rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 0;
+    }
+
+    .chip-remove:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.8);
+      color: #fff;
+    }
+
+    .chip-remove:disabled { cursor: not-allowed; opacity: 0.4; }
+
+    .empty-note {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 6px 0;
+    }
+
+    /* History */
+    .history-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 290px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--card-border);
+      border-radius: 11px;
+      padding: 9px 12px;
+      animation: slideIn 0.25s ease-out;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .history-rank {
+      background: var(--pink-soft-bg);
+      color: var(--pink-soft-text);
+      font-weight: 700;
+      font-size: 0.78rem;
+      border-radius: 8px;
+      padding: 3px 8px;
+      flex-shrink: 0;
+      min-width: 40px;
+      text-align: center;
+    }
+
+    .history-name {
+      font-weight: 600;
+      flex: 1;
+      word-break: break-word;
+    }
+
+    .history-time {
+      color: var(--muted);
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .notice {
+      font-size: 0.8rem;
+      color: var(--notice-color);
+      min-height: 1.2em;
+      margin-top: 8px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 900;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--modal-bg);
+      border: 1px solid var(--modal-border);
+      border-radius: 24px;
+      padding: 34px 30px 26px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: var(--modal-shadow);
+      animation: popIn 0.35s cubic-bezier(0.18, 1.25, 0.4, 1);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.8) translateY(16px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-eyebrow {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--accent-soft-text);
+      font-weight: 700;
+    }
+
+    .modal-title {
+      font-size: 2rem;
+      font-weight: 800;
+      margin: 12px 0 10px;
+      word-break: break-word;
+      background: var(--modal-title-grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .modal-sub {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin: 0 0 24px;
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body class="light">
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Spin &amp; Pick</h1>
+        <p>Add items, spin the wheel, and each winner is removed and saved to history.</p>
+      </div>
+      <div class="header-actions">
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle light and dark mode">🌙 Dark mode</button>
+        <button id="soundToggle" class="icon-btn" type="button" aria-label="Toggle sound">🔊 Sound on</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- Wheel column -->
+      <section class="card wheel-card" aria-label="Spinning wheel">
+        <div class="wheel-stage">
+          <canvas id="wheelCanvas" aria-label="Prize wheel"></canvas>
+          <svg id="pointer" viewBox="0 0 60 84" aria-hidden="true">
+            <defs>
+              <linearGradient id="ptrGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f87171" />
+                <stop offset="100%" stop-color="#dc2626" />
+              </linearGradient>
+            </defs>
+            <path d="M30 80 L5 24 Q2 16 10 14 L50 14 Q58 16 55 24 Z" fill="url(#ptrGrad)" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" />
+            <circle cx="30" cy="24" r="6" fill="#ffffff" opacity="0.85" />
+          </svg>
+        </div>
+
+        <button id="spinBtn" class="spin-btn" type="button">Spin</button>
+        <p id="wheelStatus" class="wheel-status">Add at least one item to spin.</p>
+
+        <div id="lastWinnerBar" class="last-winner-bar" aria-live="polite">
+          <span>🎉 Last pick:</span>
+          <strong id="lastWinnerName"></strong>
+          <span>(removed from wheel)</span>
+        </div>
+      </section>
+
+      <!-- Controls & history column -->
+      <div>
+        <section class="card" aria-label="Items">
+          <div class="card-header">
+            <h2>Items on the wheel <span id="itemCountBadge" class="badge">0</span></h2>
+            <button id="clearItemsBtn" class="btn btn-danger-ghost btn-sm" type="button">Clear all</button>
+          </div>
+
+          <label class="field-label" for="itemInput">Add an item</label>
+          <form id="quickAddForm" class="quick-add-row">
+            <input id="itemInput" type="text" placeholder="Type an item and press Enter…" autocomplete="off" maxlength="120" />
+            <button id="addBtn" class="btn btn-primary" type="submit">Add</button>
+          </form>
+
+          <div class="bulk-section">
+            <label class="field-label" for="bulkInput">Bulk add multiple items</label>
+            <textarea id="bulkInput" placeholder="Paste a list separated by commas or new lines, e.g.&#10;Alice, Bob, Charlie&#10;or one item per line"></textarea>
+            <div class="bulk-actions">
+              <span class="hint">Duplicates and blank entries are skipped.</span>
+              <button id="bulkAddBtn" class="btn btn-ghost" type="button">Add list</button>
+            </div>
+            <div id="addNotice" class="notice" aria-live="polite"></div>
+          </div>
+
+          <div class="items-box">
+            <div id="chipsContainer" class="chips"></div>
+            <div id="itemsEmptyWrap">
+              <p class="empty-note">No items on the wheel yet.</p>
+              <button id="sampleBtn" class="btn btn-ghost btn-sm" type="button">Load sample items</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-label="History">
+          <div class="card-header">
+            <h2>History <span id="historyCountBadge" class="badge history-badge">0</span></h2>
+            <div class="history-actions">
+              <button id="resetWheelBtn" class="btn btn-ghost btn-sm" type="button" title="Put every item from history back on the wheel and start a fresh history">↻ Reset wheel</button>
+              <button id="clearHistoryBtn" class="btn btn-danger-ghost btn-sm" type="button">Clear history</button>
+            </div>
+          </div>
+          <ul id="historyList" class="history-list"></ul>
+          <p id="historyEmpty" class="empty-note">Nothing selected yet. Picked items will appear here in order.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Winner modal -->
+  <div id="winnerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="winnerModalTitle">
+    <div class="modal">
+      <div class="modal-eyebrow">🎉 We have a winner 🎉</div>
+      <div id="winnerModalTitle" class="modal-title"></div>
+      <p class="modal-sub">Removed from the wheel and added to your history.</p>
+      <div class="modal-buttons">
+        <button id="modalSpinAgainBtn" class="btn btn-primary" type="button">Spin again</button>
+        <button id="modalCloseBtn" class="btn btn-ghost" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="confettiCanvas"></canvas>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'spinWheelState.v1';
+      const TAU = Math.PI * 2;
+      const PALETTE = [
+        '#ef4444', '#f97316', '#eab308', '#22c55e',
+        '#14b8a6', '#3b82f6', '#8b5cf6', '#d946ef',
+        '#ec4899', '#84cc16', '#06b6d4', '#f59e0b'
+      ];
+
+      // ---------- State ----------
+      let items = [];
+      let history = []; // [{ name: string, time: number }]
+      let rotation = 0; // radians
+      let isSpinning = false;
+      let soundEnabled = true;
+      let theme = 'light'; // 'dark' | 'light'
+      let noticeTimer = null;
+
+      // ---------- DOM ----------
+      const canvas = document.getElementById('wheelCanvas');
+      const ctx = canvas.getContext('2d');
+      const pointerEl = document.getElementById('pointer');
+      const spinBtn = document.getElementById('spinBtn');
+      const wheelStatus = document.getElementById('wheelStatus');
+      const lastWinnerBar = document.getElementById('lastWinnerBar');
+      const lastWinnerName = document.getElementById('lastWinnerName');
+
+      const quickAddForm = document.getElementById('quickAddForm');
+      const itemInput = document.getElementById('itemInput');
+      const addBtn = document.getElementById('addBtn');
+      const bulkInput = document.getElementById('bulkInput');
+      const bulkAddBtn = document.getElementById('bulkAddBtn');
+      const clearItemsBtn = document.getElementById('clearItemsBtn');
+      const sampleBtn = document.getElementById('sampleBtn');
+      const chipsContainer = document.getElementById('chipsContainer');
+      const itemsEmptyWrap = document.getElementById('itemsEmptyWrap');
+      const itemCountBadge = document.getElementById('itemCountBadge');
+      const addNotice = document.getElementById('addNotice');
+
+      const historyList = document.getElementById('historyList');
+      const historyEmpty = document.getElementById('historyEmpty');
+      const historyCountBadge = document.getElementById('historyCountBadge');
+      const resetWheelBtn = document.getElementById('resetWheelBtn');
+      const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+
+      const soundToggle = document.getElementById('soundToggle');
+      const themeToggle = document.getElementById('themeToggle');
+      const winnerModal = document.getElementById('winnerModal');
+      const winnerModalTitle = document.getElementById('winnerModalTitle');
+      const modalSpinAgainBtn = document.getElementById('modalSpinAgainBtn');
+      const modalCloseBtn = document.getElementById('modalCloseBtn');
+
+      const confettiCanvas = document.getElementById('confettiCanvas');
+      const confettiCtx = confettiCanvas.getContext('2d');
+
+      // ---------- Persistence ----------
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ items, history, soundEnabled, theme }));
+        } catch (_) {
+          // Storage unavailable (e.g. private browsing); app still works in memory.
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          if (Array.isArray(data.items)) {
+            items = data.items.filter((x) => typeof x === 'string' && x.trim().length > 0);
+          }
+          if (Array.isArray(data.history)) {
+            history = data.history.filter((h) => h && typeof h.name === 'string');
+          }
+          if (typeof data.soundEnabled === 'boolean') {
+            soundEnabled = data.soundEnabled;
+          }
+          if (data.theme === 'light' || data.theme === 'dark') {
+            theme = data.theme;
+          }
+        } catch (_) {
+          // Ignore corrupted storage.
+        }
+      }
+
+      function applyTheme() {
+        const isLight = theme === 'light';
+        document.body.classList.toggle('light', isLight);
+        themeToggle.textContent = isLight ? '🌙 Dark mode' : '☀️ Light mode';
+        themeToggle.title = isLight ? 'Switch to dark mode' : 'Switch to light mode';
+        drawWheel();
+      }
+
+      // ---------- Random helpers ----------
+      function randomFloat() {
+        if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+          const arr = new Uint32Array(1);
+          window.crypto.getRandomValues(arr);
+          return arr[0] / 4294967296;
+        }
+        return Math.random();
+      }
+
+      function randomInt(maxExclusive) {
+        return Math.floor(randomFloat() * maxExclusive);
+      }
+
+      function mod(n, m) {
+        return ((n % m) + m) % m;
+      }
+
+      function sliceColor(index, total) {
+        // Avoid the last slice matching the first when total is one more than a multiple.
+        if (total > 1 && total % PALETTE.length === 1 && index === total - 1) {
+          return PALETTE[(index + 1) % PALETTE.length];
+        }
+        return PALETTE[index % PALETTE.length];
+      }
+
+      // ---------- Canvas sizing & drawing ----------
+      function resizeCanvas() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const size = Math.max(1, Math.round(rect.width * dpr));
+        if (canvas.width !== size || canvas.height !== size) {
+          canvas.width = size;
+          canvas.height = size;
+        }
+        drawWheel();
+      }
+
+      function truncateLabel(text, maxChars) {
+        return text.length > maxChars ? text.slice(0, maxChars - 1) + '…' : text;
+      }
+
+      function drawStar(cx, cy, outerR, innerR, points, color) {
+        ctx.save();
+        ctx.beginPath();
+        for (let i = 0; i < points * 2; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const a = (i * Math.PI) / points - Math.PI / 2;
+          const x = cx + Math.cos(a) * r;
+          const y = cy + Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawWheel() {
+        const size = canvas.width;
+        if (!size) return;
+        const isLight = theme === 'light';
+        const c = size / 2;
+        const rimR = size * 0.465;
+        const sliceR = rimR * 0.925;
+
+        ctx.clearRect(0, 0, size, size);
+        ctx.save();
+        ctx.translate(c, c);
+
+        // Outer rim
+        ctx.beginPath();
+        ctx.arc(0, 0, rimR, 0, TAU);
+        ctx.fillStyle = isLight ? '#ffffff' : '#f8fafc';
+        ctx.fill();
+        ctx.strokeStyle = isLight ? '#cbd5e1' : '#e2e8f0';
+        ctx.lineWidth = Math.max(1, size * 0.003);
+        ctx.stroke();
+
+        // Inner ring
+        ctx.beginPath();
+        ctx.arc(0, 0, sliceR + size * 0.006, 0, TAU);
+        ctx.fillStyle = isLight ? '#cbd5e1' : '#1e293b';
+        ctx.fill();
+
+        const n = items.length;
+
+        if (n === 0) {
+          ctx.beginPath();
+          ctx.arc(0, 0, sliceR, 0, TAU);
+          ctx.fillStyle = isLight ? '#e2e8f0' : '#1e293b';
+          ctx.fill();
+          ctx.strokeStyle = isLight ? '#94a3b8' : 'rgba(148, 163, 184, 0.35)';
+          ctx.lineWidth = size * 0.004;
+          ctx.setLineDash([size * 0.015, size * 0.015]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = isLight ? '#334155' : '#cbd5e1';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = `700 ${Math.round(size * 0.042)}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+          ctx.fillText(history.length > 0 ? 'All items picked!' : 'Wheel is empty', 0, -size * 0.13);
+          ctx.fillStyle = isLight ? '#64748b' : '#94a3b8';
+          ctx.font = `500 ${Math.round(size * 0.03)}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+          ctx.fillText(history.length > 0 ? 'Use “Reset wheel” to restore items' : 'Add items on the right to begin', 0, size * 0.15);
+        } else {
+          const arc = TAU / n;
+          const baseFont = size * (n <= 3 ? 0.056 : n <= 6 ? 0.045 : n <= 10 ? 0.037 : n <= 16 ? 0.03 : 0.025);
+          const innerBound = sliceR * 0.26;
+          const chordAtInner = 2 * innerBound * Math.sin(Math.min(arc, Math.PI) / 2);
+          const fontSize = Math.max(size * 0.014, Math.min(baseFont, chordAtInner * 0.8));
+
+          for (let i = 0; i < n; i++) {
+            const a0 = rotation + i * arc;
+            const a1 = a0 + arc;
+            const mid = a0 + arc / 2;
+
+            // Slice wedge
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            if (n === 1) {
+              ctx.arc(0, 0, sliceR, 0, TAU - 0.0001);
+            } else {
+              ctx.arc(0, 0, sliceR, a0, a1);
+            }
+            ctx.closePath();
+            ctx.fillStyle = sliceColor(i, n);
+            ctx.fill();
+
+            if (n > 1) {
+              ctx.beginPath();
+              ctx.moveTo(0, 0);
+              ctx.lineTo(Math.cos(a0) * sliceR, Math.sin(a0) * sliceR);
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+              ctx.lineWidth = Math.max(1, size * 0.0025);
+              ctx.stroke();
+            }
+
+            // Label
+            const label = n > 24 ? truncateLabel(items[i], 14) : truncateLabel(items[i], 24);
+            ctx.save();
+            ctx.rotate(mid);
+            ctx.font = `700 ${Math.round(fontSize)}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.32)';
+            ctx.lineWidth = Math.max(1.5, fontSize * 0.16);
+            ctx.fillStyle = '#ffffff';
+            const maxTextWidth = sliceR * 0.6;
+            if (Math.cos(mid) >= 0) {
+              ctx.textAlign = 'right';
+              ctx.textBaseline = 'middle';
+              ctx.strokeText(label, sliceR * 0.9, 0, maxTextWidth);
+              ctx.fillText(label, sliceR * 0.9, 0, maxTextWidth);
+            } else {
+              ctx.rotate(Math.PI);
+              ctx.textAlign = 'left';
+              ctx.textBaseline = 'middle';
+              ctx.strokeText(label, -sliceR * 0.9, 0, maxTextWidth);
+              ctx.fillText(label, -sliceR * 0.9, 0, maxTextWidth);
+            }
+            ctx.restore();
+          }
+
+          // Rim pegs at slice boundaries
+          if (n <= 60) {
+            for (let i = 0; i < n; i++) {
+              const a = rotation + i * arc;
+              const pr = rimR * 0.962;
+              ctx.beginPath();
+              ctx.arc(Math.cos(a) * pr, Math.sin(a) * pr, size * 0.0085, 0, TAU);
+              ctx.fillStyle = '#e2e8f0';
+              ctx.fill();
+              ctx.strokeStyle = '#64748b';
+              ctx.lineWidth = Math.max(1, size * 0.0018);
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Center hub
+        ctx.beginPath();
+        ctx.arc(0, 0, rimR * 0.13, 0, TAU);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(0, 0, rimR * 0.1, 0, TAU);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+        drawStar(0, 0, rimR * 0.065, rimR * 0.028, 5, '#ec4899');
+
+        ctx.restore();
+      }
+
+      // ---------- Rendering UI lists ----------
+      function renderItems() {
+        itemCountBadge.textContent = String(items.length);
+        chipsContainer.innerHTML = '';
+
+        items.forEach((item, index) => {
+          const chip = document.createElement('div');
+          chip.className = 'chip';
+          chip.style.setProperty('--chip-color', sliceColor(index, items.length));
+
+          const label = document.createElement('span');
+          label.textContent = item;
+          label.title = item;
+
+          const removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
+          removeBtn.className = 'chip-remove';
+          removeBtn.textContent = '×';
+          removeBtn.title = `Remove "${item}"`;
+          removeBtn.setAttribute('aria-label', `Remove ${item}`);
+          removeBtn.disabled = isSpinning;
+          removeBtn.addEventListener('click', () => removeItemAt(index));
+
+          chip.appendChild(label);
+          chip.appendChild(removeBtn);
+          chipsContainer.appendChild(chip);
+        });
+
+        const empty = items.length === 0;
+        itemsEmptyWrap.style.display = empty ? 'block' : 'none';
+        sampleBtn.style.display = empty && history.length === 0 ? 'inline-block' : 'none';
+      }
+
+      function renderHistory() {
+        historyCountBadge.textContent = String(history.length);
+        historyList.innerHTML = '';
+        historyEmpty.style.display = history.length === 0 ? 'block' : 'none';
+
+        // Show newest picks first while preserving their original pick number.
+        for (let i = history.length - 1; i >= 0; i--) {
+          const entry = history[i];
+          const li = document.createElement('li');
+          li.className = 'history-item';
+
+          const rank = document.createElement('span');
+          rank.className = 'history-rank';
+          rank.textContent = '#' + (i + 1);
+
+          const name = document.createElement('span');
+          name.className = 'history-name';
+          name.textContent = entry.name;
+
+          const time = document.createElement('span');
+          time.className = 'history-time';
+          const d = new Date(entry.time);
+          time.textContent = isNaN(d.getTime()) ? '' : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+          li.appendChild(rank);
+          li.appendChild(name);
+          li.appendChild(time);
+          historyList.appendChild(li);
+        }
+      }
+
+      function updateControls() {
+        spinBtn.disabled = isSpinning || items.length === 0;
+        itemInput.disabled = isSpinning;
+        addBtn.disabled = isSpinning;
+        bulkInput.disabled = isSpinning;
+        bulkAddBtn.disabled = isSpinning;
+        clearItemsBtn.disabled = isSpinning || items.length === 0;
+        sampleBtn.disabled = isSpinning;
+        resetWheelBtn.disabled = isSpinning || history.length === 0;
+        clearHistoryBtn.disabled = isSpinning || history.length === 0;
+
+        if (isSpinning) {
+          spinBtn.textContent = 'Spinning…';
+          wheelStatus.textContent = 'Picking a winner…';
+        } else {
+          spinBtn.textContent = 'Spin';
+          if (items.length === 0) {
+            wheelStatus.textContent = history.length > 0
+              ? 'All items have been picked! Reset the wheel or add new items.'
+              : 'Add at least one item to spin.';
+          } else if (items.length === 1) {
+            wheelStatus.textContent = '1 item left on the wheel.';
+          } else {
+            wheelStatus.textContent = `${items.length} items on the wheel — ready to spin!`;
+          }
+        }
+      }
+
+      function renderAll() {
+        renderItems();
+        renderHistory();
+        updateControls();
+        drawWheel();
+      }
+
+      // ---------- Item management ----------
+      function showNotice(message) {
+        addNotice.textContent = message;
+        clearTimeout(noticeTimer);
+        noticeTimer = setTimeout(() => { addNotice.textContent = ''; }, 3500);
+      }
+
+      function parseEntries(raw) {
+        return raw
+          .split(/[\n,]+/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+      }
+
+      function addEntries(raw) {
+        if (isSpinning) return;
+        const candidates = parseEntries(raw);
+        if (candidates.length === 0) {
+          showNotice('Please enter at least one non-empty item.');
+          return;
+        }
+
+        const existingLower = new Set(items.map((x) => x.toLowerCase()));
+        let added = 0;
+        let skipped = 0;
+
+        for (const entry of candidates) {
+          const clean = entry.slice(0, 120);
+          const key = clean.toLowerCase();
+          if (existingLower.has(key)) {
+            skipped++;
+          } else {
+            items.push(clean);
+            existingLower.add(key);
+            added++;
+          }
+        }
+
+        if (skipped > 0) {
+          showNotice(`Added ${added} item${added === 1 ? '' : 's'} (${skipped} duplicate${skipped === 1 ? '' : 's'} skipped).`);
+        } else {
+          showNotice(`Added ${added} item${added === 1 ? '' : 's'} to the wheel.`);
+        }
+
+        saveState();
+        renderAll();
+      }
+
+      function removeItemAt(index) {
+        if (isSpinning || index < 0 || index >= items.length) return;
+        items.splice(index, 1);
+        saveState();
+        renderAll();
+      }
+
+      // ---------- Audio (Web Audio API, synthesized) ----------
+      let audioCtx = null;
+
+      function getAudioContext() {
+        if (!soundEnabled) return null;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          return audioCtx;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function playTick() {
+        const ac = getAudioContext();
+        if (!ac) return;
+        try {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(900, ac.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(420, ac.currentTime + 0.03);
+          gain.gain.setValueAtTime(0.06, ac.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.035);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start();
+          osc.stop(ac.currentTime + 0.04);
+        } catch (_) {}
+      }
+
+      function playWinSound() {
+        const ac = getAudioContext();
+        if (!ac) return;
+        try {
+          const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+          notes.forEach((freq, i) => {
+            const start = ac.currentTime + i * 0.09;
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.exponentialRampToValueAtTime(0.14, start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.45);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(start);
+            osc.stop(start + 0.5);
+          });
+        } catch (_) {}
+      }
+
+      // ---------- Confetti ----------
+      let confettiParticles = [];
+      let confettiAnimId = null;
+
+      function resizeConfetti() {
+        const dpr = window.devicePixelRatio || 1;
+        confettiCanvas.width = Math.round(window.innerWidth * dpr);
+        confettiCanvas.height = Math.round(window.innerHeight * dpr);
+        confettiCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function launchConfetti() {
+        resizeConfetti();
+        confettiParticles = [];
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const colors = ['#f43f5e', '#f97316', '#fbbf24', '#22c55e', '#3b82f6', '#a855f7', '#ec4899'];
+
+        for (let i = 0; i < 150; i++) {
+          confettiParticles.push({
+            x: w / 2 + (randomFloat() - 0.5) * 120,
+            y: h * 0.38,
+            vx: (randomFloat() - 0.5) * 15,
+            vy: -6 - randomFloat() * 11,
+            size: 6 + randomFloat() * 7,
+            color: colors[i % colors.length],
+            angle: randomFloat() * TAU,
+            spin: (randomFloat() - 0.5) * 0.3,
+            life: 1
+          });
+        }
+
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+        animateConfetti();
+      }
+
+      function animateConfetti() {
+        confettiCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        let alive = false;
+
+        for (const p of confettiParticles) {
+          p.vy += 0.32; // gravity
+          p.vx *= 0.99; // drag
+          p.x += p.vx;
+          p.y += p.vy;
+          p.angle += p.spin;
+          p.life -= 0.008;
+
+          if (p.life > 0 && p.y < window.innerHeight + 40) {
+            alive = true;
+            confettiCtx.save();
+            confettiCtx.globalAlpha = Math.max(0, Math.min(1, p.life));
+            confettiCtx.translate(p.x, p.y);
+            confettiCtx.rotate(p.angle);
+            confettiCtx.fillStyle = p.color;
+            confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+            confettiCtx.restore();
+          }
+        }
+
+        if (alive) {
+          confettiAnimId = requestAnimationFrame(animateConfetti);
+        } else {
+          confettiCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          confettiAnimId = null;
+        }
+      }
+
+      // ---------- Modal ----------
+      function openWinnerModal(winnerName) {
+        winnerModalTitle.textContent = winnerName;
+        modalSpinAgainBtn.style.display = items.length > 0 ? 'inline-block' : 'none';
+        winnerModal.classList.add('open');
+        modalCloseBtn.focus();
+      }
+
+      function closeWinnerModal() {
+        winnerModal.classList.remove('open');
+      }
+
+      // ---------- Spinning ----------
+      function spin() {
+        if (isSpinning || items.length === 0) return;
+        closeWinnerModal();
+        lastWinnerBar.classList.remove('visible');
+
+        isSpinning = true;
+        updateControls();
+        renderItems();
+
+        const n = items.length;
+        const arc = TAU / n;
+        const winnerIndex = randomInt(n);
+        const winnerName = items[winnerIndex];
+
+        // Land pointer (-PI/2) on a random point within the middle 60% of the winning slice.
+        const jitter = (randomFloat() - 0.5) * 0.6; // -0.3 .. 0.3 of slice width
+        const targetLocal = (winnerIndex + 0.5 + jitter) * arc;
+        const desiredMod = mod(-Math.PI / 2 - targetLocal, TAU);
+        const currentMod = mod(rotation, TAU);
+        const deltaToTarget = mod(desiredMod - currentMod, TAU);
+        const fullSpins = 6 + randomInt(3); // 6–8 full rotations
+        const totalDelta = deltaToTarget + fullSpins * TAU;
+
+        const startRotation = rotation;
+        const duration = 4600 + randomFloat() * 900; // ~4.6–5.5s
+        const startTime = performance.now();
+        let lastSliceAtPointer = null;
+        let lastTickTime = 0;
+        let pointerKick = 0;
+
+        function frame(now) {
+          const elapsed = now - startTime;
+          const t = Math.min(1, elapsed / duration);
+          const eased = 1 - Math.pow(1 - t, 3); // cubic ease-out
+
+          rotation = startRotation + totalDelta * eased;
+          drawWheel();
+
+          // Pointer angle check for tick sounds and pointer wiggle
+          const pointerLocal = mod(-Math.PI / 2 - rotation, TAU);
+          const sliceAtPointer = Math.floor(pointerLocal / arc) % n;
+          if (lastSliceAtPointer !== null && sliceAtPointer !== lastSliceAtPointer) {
+            if (now - lastTickTime > 28) {
+              playTick();
+              lastTickTime = now;
+              pointerKick = -20;
+            }
+          }
+          lastSliceAtPointer = sliceAtPointer;
+
+          pointerKick *= 0.86;
+          pointerEl.style.transform = `translateX(-50%) rotate(${pointerKick.toFixed(2)}deg)`;
+
+          if (t < 1) {
+            requestAnimationFrame(frame);
+          } else {
+            rotation = mod(startRotation + totalDelta, TAU);
+            pointerEl.style.transform = 'translateX(-50%) rotate(0deg)';
+            finishSpin(winnerIndex, winnerName);
+          }
+        }
+
+        getAudioContext(); // unlock audio on user gesture
+        requestAnimationFrame(frame);
+      }
+
+      function finishSpin(winnerIndex, winnerName) {
+        // Remove selected item from the wheel and record it in history.
+        const idx = items.indexOf(winnerName);
+        if (idx !== -1) items.splice(idx, 1);
+        history.push({ name: winnerName, time: Date.now() });
+
+        isSpinning = false;
+        saveState();
+        renderAll();
+
+        lastWinnerName.textContent = winnerName;
+        lastWinnerBar.classList.add('visible');
+
+        playWinSound();
+        launchConfetti();
+        openWinnerModal(winnerName);
+      }
+
+      // ---------- Events ----------
+      quickAddForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (isSpinning) return;
+        if (parseEntries(itemInput.value).length > 0) {
+          addEntries(itemInput.value);
+          itemInput.value = '';
+          itemInput.focus();
+        } else {
+          showNotice('Please type an item first.');
+        }
+      });
+
+      bulkAddBtn.addEventListener('click', () => {
+        if (isSpinning) return;
+        addEntries(bulkInput.value);
+        bulkInput.value = '';
+      });
+
+      clearItemsBtn.addEventListener('click', () => {
+        if (isSpinning || items.length === 0) return;
+        items = [];
+        saveState();
+        renderAll();
+      });
+
+      sampleBtn.addEventListener('click', () => {
+        if (isSpinning) return;
+        addEntries('Pizza, Sushi, Tacos, Pasta, Burgers, Ramen, Salad, Curry');
+        showNotice('Sample items loaded — give it a spin!');
+      });
+
+      resetWheelBtn.addEventListener('click', () => {
+        if (isSpinning || history.length === 0) return;
+        const existingLower = new Set(items.map((x) => x.toLowerCase()));
+        // Return history items back to the wheel in the order they were picked.
+        for (let i = 0; i < history.length; i++) {
+          const name = history[i].name;
+          const key = name.toLowerCase();
+          if (!existingLower.has(key)) {
+            items.push(name);
+            existingLower.add(key);
+          }
+        }
+        history = [];
+        lastWinnerBar.classList.remove('visible');
+        saveState();
+        renderAll();
+        showNotice('History items restored to the wheel. Ready for a fresh round!');
+      });
+
+      clearHistoryBtn.addEventListener('click', () => {
+        if (isSpinning || history.length === 0) return;
+        history = [];
+        lastWinnerBar.classList.remove('visible');
+        saveState();
+        renderAll();
+      });
+
+      spinBtn.addEventListener('click', spin);
+
+      modalSpinAgainBtn.addEventListener('click', () => {
+        closeWinnerModal();
+        spin();
+      });
+
+      modalCloseBtn.addEventListener('click', closeWinnerModal);
+
+      winnerModal.addEventListener('click', (e) => {
+        if (e.target === winnerModal) closeWinnerModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && winnerModal.classList.contains('open')) {
+          closeWinnerModal();
+        }
+      });
+
+      themeToggle.addEventListener('click', () => {
+        theme = theme === 'light' ? 'dark' : 'light';
+        applyTheme();
+        saveState();
+      });
+
+      soundToggle.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundToggle.textContent = soundEnabled ? '🔊 Sound on' : '🔇 Sound off';
+        saveState();
+        if (soundEnabled) playTick();
+      });
+
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+        if (!confettiAnimId) resizeConfetti();
+      });
+
+      // ---------- Init ----------
+      loadState();
+      soundToggle.textContent = soundEnabled ? '🔊 Sound on' : '🔇 Sound off';
+      applyTheme();
+      resizeCanvas();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
